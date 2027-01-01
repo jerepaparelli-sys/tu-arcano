@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jere · Tarot</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Italiana&display=swap" rel="stylesheet">
+<style>
+body{font-family:Georgia,serif;background:#1d1433;color:#f3ead8;max-width:600px;margin:0 auto;padding:24px;line-height:1.6}
+h1{text-align:center;color:#e8c872}
+label{display:block;margin-top:14px}
+input,button{width:100%;padding:12px;font-size:16px;border-radius:8px;border:0;margin-top:6px;box-sizing:border-box}
+button{background:#e8c872;color:#1d1433;font-weight:bold;cursor:pointer;margin-top:20px}
+.card{background:#2c2050;border-radius:12px;padding:18px;margin-top:20px}
+.card h2{margin:0 0 8px;color:#e8c872;font-size:20px}
+.num{color:#a99bd1;font-size:14px}body{font-family:'Cormorant Garamond',serif;font-size:19px;background:radial-gradient(circle at top,#3b2a63,#140d26 55%,#07050f) fixed}
+h1,h2{font-family:'Italiana',serif;font-weight:400;letter-spacing:1px}
+.logo{width:76px;height:76px;margin:0 auto;border:1px solid #e8c872;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Italiana',serif;font-size:32px;color:#e8c872;letter-spacing:2px}body{background:url("fondo.jpg") center/cover fixed;color:#2b2140}
+h1,h2,.logo{color:#6b4e16}
+.logo{border-color:#6b4e16}
+.card{background:rgba(255,255,255,0.8)}
+.num{color:#5d4d85}
+input{border:1px solid #b9a77a}
+button{background:#6b4e16;color:#fff}
+.card h2{color:#6b4e16}
+</style>
+</head>
+<body>
+<div class="logo">JP!</div>
+<h1>Jere · Tu arcano del año</h1>
+<div class="card">
+<h2>Bienvenida, bienvenido ✨</h2>
+<p>Soy Jeremías Paparelli y me apasiona el tarot. Creé este espacio para que descubras qué energía te acompaña este año.</p>
+<p>Poné tu fecha de cumpleaños, elegí el año y dejá que las cartas te hablen.</p>
+</div>
+<label>Fecha de cumpleaños<input type="date" id="fecha"></label>
+<label>Año a consultar<input type="number" id="anio" min="1900" max="2200"></label>
+<button onclick="calcular()">Ver mi arcano</button>
+<div id="res"></div>
+<script>
+// nombre, palabra clave, mensaje personal, mensaje general del año
+const A={
+1:["El Mago","iniciativa","Tenés en tus manos todos los recursos que necesitás. Tu energía personal es de creación: ideas, palabras y acciones concretas que ponen en marcha lo que deseás.","El clima colectivo invita a empezar, a emprender y a creer en el poder de la voluntad. Es un año para pasar de la idea a la acción."],
+2:["La Sacerdotisa","intuición","Tu energía es receptiva e interior. Hay respuestas que no vienen de la lógica sino del silencio, los sueños y esa voz suave que ya conocés.","El año pide escuchar antes de actuar. Lo oculto sale a la luz de a poco, y la paciencia vale más que la prisa."],
+3:["La Emperatriz","abundancia","Se activa tu costado fértil y amoroso. Es momento de cuidar, disfrutar, crear y dejar que tus proyectos crezcan con ternura.","Un clima de crecimiento, belleza y cuidado. Lo que se siembra con cariño florece, y el disfrute vuelve a ser prioridad."],
+4:["El Emperador","estructura","Te toca ordenar, poner límites sanos y construir bases firmes. Tu liderazgo y tu constancia son la clave para sostener lo que querés.","Año de orden, reglas claras y compromiso. Lo que se construye con disciplina se vuelve duradero."],
+5:["El Hierofante","aprendizaje","Buscás sentido y guía. Es un tiempo para estudiar, aprender de maestros y reconectar con tus valores y tradiciones.","El año acompaña la enseñanza, los rituales y los acuerdos compartidos. Aprender y transmitir es lo que da frutos."],
+6:["Los Enamorados","elección","Llegan decisiones del corazón. Tus vínculos y tus valores te piden coherencia: elegir con honestidad aunque cueste.","Año de vínculos, encuentros y encrucijadas. Cada elección muestra quién querés ser y con quién querés caminar."],
+7:["El Carro","avance","Con foco y determinación vas hacia adelante. Si sostenés el rumbo y equilibrás tus fuerzas, la victoria personal es posible.","Un año de movimiento, viajes, logros y conquistas. El impulso está a favor, pero necesita dirección."],
+8:["La Fuerza","coraje","Tu poder está en la calma. Domás tus miedos con paciencia y ternura, y descubrís que la verdadera fortaleza es suave.","El año pide valentía serena. Lo que se enfrenta con amor, y no con violencia, se transforma."],
+9:["El Ermitaño","introspección","Un tiempo para mirar hacia adentro, tomar distancia y encontrar tu propia luz. La soledad elegida te trae claridad.","Año de reflexión y búsqueda interior. Menos ruido, más sabiduría; el que se detiene a pensar encuentra su camino."],
+10:["La Rueda de la Fortuna","cambio","Tu ciclo gira y se presentan oportunidades inesperadas. Fluir con los cambios, sin aferrarte, te lleva a un mejor lugar.","El destino se mueve: giros, golpes de suerte y cierres de etapa. Nada queda quieto y eso es una buena noticia."],
+11:["La Justicia","equilibrio","Cosechás lo que sembraste. Es momento de actuar con verdad, tomar decisiones justas y hacerte cargo de tus actos.","Año de balances, acuerdos y responsabilidad. La verdad sale a la luz y cada cosa vuelve a su lugar."],
+12:["El Colgado","nueva mirada","Una pausa necesaria. Soltar el control y mirar tu vida desde otro ángulo te muestra lo que antes no veías.","El año invita a esperar, a rendirse a los tiempos y a sacrificar lo viejo para ganar una perspectiva distinta."],
+13:["La Muerte","transformación","Algo en vos termina para que nazca algo nuevo. Cerrar, soltar y renovarte es el trabajo profundo de este ciclo.","Año de renovación radical. Se cierran capítulos enteros, y el espacio vacío abre paso a lo auténtico."],
+14:["La Templanza","armonía","Integrás opuestos y encontrás tu medida. La paciencia y la sanación gradual son tus mejores aliadas.","El clima es de calma, mezcla y reconciliación. Lo que se hace de a poco y con equilibrio se vuelve sólido."],
+15:["El Diablo","apegos","Te toca mirar lo que te ata: hábitos, miedos o relaciones que drenan. Verlo con honestidad ya es empezar a liberarte.","Año que muestra tentaciones, dependencias y sombras colectivas. Reconocerlas es el primer paso hacia la libertad."],
+16:["La Torre","ruptura","Se derrumba lo que estaba sostenido en falsedades. Es movido, pero te deja sobre terreno real y más verdadero.","Cambios bruscos y revelaciones. Lo que no tenía base cae, y de los escombros se reconstruye algo más honesto."],
+17:["La Estrella","esperanza","Después de la tormenta llega la sanación. Recuperás la fe, la inspiración y la confianza en tus sueños.","Un año de esperanza, renovación y guía. Hay luz en el horizonte y ganas de volver a creer."],
+18:["La Luna","misterio","Emociones profundas, sueños y dudas salen a flote. Confiá en tu intuición aunque el camino no esté del todo claro.","Año de incertidumbre, sensibilidad e ilusiones. No todo es lo que parece: avanzá despacio y escuchá tus instintos."],
+19:["El Sol","alegría","Tu vitalidad se enciende. Claridad, éxito y alegría simple te acompañan, y brillás sin tener que esforzarte.","Un clima luminoso de logros, celebración y verdad. Se disipan las dudas y todo se ve con más claridad."],
+20:["El Juicio","renacer","Llega un llamado a despertar. Hacés balance de tu historia, te perdonás y asumís tu verdadero propósito.","Año de despertar colectivo, segundas oportunidades y decisiones que marcan un antes y un después."],
+21:["El Mundo","plenitud","Un ciclo importante se completa. Sentís logro, integración y la libertad de lo que ya fue cumplido.","Año de cierre, plenitud y reconocimiento. Se completa una etapa y se abre un horizonte más amplio."],
+22:["El Loco","nuevo comienzo","Es un salto de fe. Empezás algo desde cero, con ligereza, curiosidad y confianza en el camino.","Año de aventura y libertad. Lo nuevo llama, y animarse a lo desconocido es la mejor estrategia."]
+};
+const E={
+1:["Tenés más recursos de los que creés. Cuando confiás en tu voz y das el primer paso, lo que imaginabas empieza a tomar forma.","Las ideas pueden entusiasmarte y dispersarte. Preguntate: ¿qué quiero sostener de verdad, aun cuando pase la emoción del comienzo?"],
+2:["Hay una sabiduría en vos que no necesita explicarse. En los momentos de silencio vas a encontrar respuestas que ya estaban ahí.","Guardar todo adentro también pesa. Preguntate: ¿qué estoy sintiendo que todavía no me animo a decir?"],
+3:["Tu capacidad de crear y de dar amor está viva. Lo que cuides con presencia va a crecer, y también merecés disfrutarlo.","A veces das tanto que te olvidás de vos. Preguntate: ¿me estoy cuidando con la misma ternura con la que cuido?"],
+4:["Podés construir algo firme. Cada límite claro y cada decisión sostenida te devuelven seguridad.","No todo se puede controlar. Preguntate: ¿dónde mi firmeza se volvió rigidez?"],
+5:["Aprender te abre puertas. Una persona, un libro o una experiencia pueden darte el sentido que estabas buscando.","No toda regla heredada te representa. Preguntate: ¿esto lo creo yo o me enseñaron a creerlo?"],
+6:["El corazón sabe hacia dónde quiere ir. Los vínculos sinceros te muestran quién sos y qué valorás.","Elegir también es dejar algo. Preguntate: ¿estoy eligiendo por amor o por miedo a perder?"],
+7:["Tenés fuerza para avanzar. Con un rumbo claro, lo que parecía lejano empieza a acercarse.","La prisa puede hacerte pasar por alto lo importante. Preguntate: ¿hacia dónde voy y para qué?"],
+8:["Tu fortaleza es suave y constante. Podés atravesar lo que te asusta sin endurecerte.","No tenés que poder con todo. Preguntate: ¿me estoy acompañando o me estoy exigiendo?"],
+9:["Tomarte un tiempo te devuelve claridad. Tu propia experiencia es una luz que puede guiarte.","La soledad sana, el aislamiento encierra. Preguntate: ¿en quién puedo apoyarme?"],
+10:["La vida se mueve y trae posibilidades que no estaban en tus planes. Animate a recibirlas.","Aferrarte a lo conocido puede frenarte. Preguntate: ¿qué cambio estoy resistiendo?"],
+11:["Mirar con honestidad te ordena. Lo que sembraste con coherencia empieza a mostrar sus frutos.","Hacerte cargo no es castigarte. Preguntate: ¿puedo ser justo conmigo también?"],
+12:["Detenerte puede mostrarte lo que la rutina tapaba. Desde otro ángulo aparece una salida nueva.","Esperar incomoda. Preguntate: ¿qué pasaría si dejo de empujar por un momento?"],
+13:["Estás a tiempo de renacer. Lo que se va deja lugar a una versión tuya más auténtica.","Despedirse duele, y está bien sentirlo. Preguntate: ¿qué sigo cargando que ya cumplió su ciclo?"],
+14:["Podés sanar de a poco, uniendo partes de tu vida que parecían opuestas. La calma juega a tu favor.","No todo se resuelve ya. Preguntate: ¿dónde necesito más medida y paciencia?"],
+15:["Tu deseo y tu magnetismo tienen mucha fuerza. Usados con conciencia, te encienden.","Algunas cadenas se disfrazan de comodidad. Preguntate: ¿qué hábito o vínculo me está quitando libertad?"],
+16:["Lo que cae te muestra lo que es real. Desde ahí podés construir algo mucho más verdadero.","Los sacudones asustan. Preguntate: ¿qué estaba sosteniendo solo por costumbre?"],
+17:["La fe vuelve. Tus sueños tienen lugar, y tu autenticidad puede inspirar a otros.","La esperanza necesita pasos concretos. Preguntate: ¿qué pequeña acción puedo hacer hoy?"],
+18:["Tu sensibilidad está muy despierta. Los sueños y las corazonadas tienen algo para contarte.","El miedo puede disfrazarse de intuición. Preguntate: ¿esto lo percibo o lo estoy imaginando por temor?"],
+19:["Hay luz para vos. Mostrate como sos: tu alegría abre caminos y contagia.","Brillar no es tener que estar siempre bien. Preguntate: ¿me permito mostrar también mi cansancio?"],
+20:["Algo te llama a despertar. Tu historia entera puede convertirse en propósito.","El pasado no tiene la última palabra. Preguntate: ¿qué necesito perdonarme para avanzar?"],
+21:["Llegaste más lejos de lo que a veces reconocés. Es momento de integrar y celebrar.","Cerrar también da vértigo. Preguntate: ¿qué me falta para dar esta etapa por cumplida?"],
+22:["La vida te invita a empezar de nuevo, con curiosidad y sin cargar tantas certezas.","Saltar no es lo mismo que huir. Preguntate: ¿voy hacia algo o me escapo de algo?"]};
+function extra(n){return `<p>✨ <b>Lo que te impulsa:</b> ${E[n][0]}</p><p>🌱 <b>Lo que te invita a trabajar:</b> ${E[n][1]}</p>`}
+function reducir(n){while(n>22){n=String(n).split("").reduce((a,d)=>a+Number(d),0)}return n}
+document.getElementById("anio").value=new Date().getFullYear();
+function calcular(){
+ const f=document.getElementById("fecha").value, y=Number(document.getElementById("anio").value);
+ if(!f||!y){alert("Completá la fecha y el año");return}
+ const [, m, d]=f.split("-").map(Number);
+ const p=reducir(d+m+y);
+ const g=reducir(String(y).split("").reduce((a,c)=>a+Number(c),0));
+ const P=A[p], G=A[g];
+ const mensaje = p===g
+  ? `Este ${y} es especial: tu arcano personal y el del año son el mismo, ${P[0]}. Lo que el mundo vive de forma colectiva, vos lo sentís de manera muy íntima. ${P[2]} Todo se amplifica: aprovechá esa doble fuerza de ${P[1]} para dar pasos firmes.`
+  : `En ${y}, el clima general trae a ${G[0]}, con su energía de ${G[1]}, mientras que vos transitás el camino de ${P[0]}, el arcano de ${P[1]}. Son dos fuerzas distintas que se encuentran: el año te rodea con ${G[1]} y vos respondés desde ${P[1]}. Dejá que el arcano del año marque el paisaje y que tu arcano personal elija el paso: así el ${G[1]} deja de ser una exigencia y se vuelve una herramienta a tu favor. Confiá en esa combinación para recorrer este ciclo con conciencia.`;
+ document.getElementById("res").innerHTML=
+ `<div class="card"><div class="num">Arcano ${p}</div><img src="cartas/${p}.jpeg" style="width:60%;display:block;margin:auto"><h2>Tu arcano de cumpleaños: ${P[0]}</h2><p>${P[2]}</p>${extra(p)}</div>
+  <div class="card"><div class="num">Arcano ${g}</div><img src="cartas/${g}.jpeg" style="width:60%;display:block;margin:auto"><h2>Arcano del año ${y}: ${G[0]}</h2><p>${G[3]}</p>${extra(g)}</div>
+  <div class="card"><h2>Tu mensaje del año</h2><p>${mensaje}</p></div>`;
+}
+</script>
+</body>
+</html>
