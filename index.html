@@ -31,13 +31,22 @@ button{background:#6b4e16;color:#fff}
 <div class="card">
 <h2>Bienvenida, bienvenido ✨</h2>
 <p>Soy Jeremías Paparelli y me apasiona el tarot. Creé este espacio para que descubras qué energía te acompaña este año.</p>
-<p>Poné tu fecha de cumpleaños, elegí el año y dejá que las cartas te hablen.</p>
+<p>Poné tu fecha de nacimiento, elegí el año y dejá que las cartas te hablen.</p>
 </div>
-<label>Fecha de cumpleaños<input type="date" id="fecha"></label>
+<div class="card">
+<h2>Cómo se calculan tus cartas</h2>
+<p><b>Arcano de nacimiento:</b> se suman tu día, mes y las cifras de tu año de nacimiento. Es tu esencia y te acompaña toda la vida.</p>
+<p><b>Arcano de cumpleaños:</b> se suman tu día y mes con las cifras del año que elegís. Cambia en cada cumpleaños y marca tu momento personal.</p>
+<p><b>Arcano del año:</b> se suman las cifras del año (2027: 2+0+2+7 = 11). Es el clima que compartimos.</p>
+<p>Si un resultado supera 22, se vuelven a sumar sus cifras. El 22 es El Loco.</p>
+</div>
+<label>Fecha de nacimiento<input type="date" id="fecha"></label>
 <label>Año a consultar<input type="number" id="anio" min="1900" max="2200"></label>
 <button onclick="calcular()">Ver mi arcano</button>
 <div id="res"></div>
 <script>
+// Tu número: 549 + código de área sin 0 + número sin 15
+const WHATSAPP="5493525634353";
 // nombre, palabra clave, mensaje personal, mensaje general del año
 const A={
 1:["El Mago","iniciativa","Tenés en tus manos todos los recursos que necesitás. Tu energía personal es de creación: ideas, palabras y acciones concretas que ponen en marcha lo que deseás.","El clima colectivo invita a empezar, a emprender y a creer en el poder de la voluntad. Es un año para pasar de la idea a la acción."],
@@ -92,17 +101,25 @@ document.getElementById("anio").value=new Date().getFullYear();
 function calcular(){
  const f=document.getElementById("fecha").value, y=Number(document.getElementById("anio").value);
  if(!f||!y){alert("Completá la fecha y el año");return}
- const [, m, d]=f.split("-").map(Number);
- const p=reducir(d+m+y);
- const g=reducir(String(y).split("").reduce((a,c)=>a+Number(c),0));
+ const [nac, m, d]=f.split("-").map(Number);
+ const cifras=v=>String(v).split("").reduce((a,c)=>a+Number(c),0);
+ const n=reducir(d+m+cifras(nac)), N=A[n];
+ const p=reducir(d+m+cifras(y));
+ const g=reducir(cifras(y));
  const P=A[p], G=A[g];
- const mensaje = p===g
-  ? `Este ${y} es especial: tu arcano personal y el del año son el mismo, ${P[0]}. Lo que el mundo vive de forma colectiva, vos lo sentís de manera muy íntima. ${P[2]} Todo se amplifica: aprovechá esa doble fuerza de ${P[1]} para dar pasos firmes.`
-  : `En ${y}, el clima general trae a ${G[0]}, con su energía de ${G[1]}, mientras que vos transitás el camino de ${P[0]}, el arcano de ${P[1]}. Son dos fuerzas distintas que se encuentran: el año te rodea con ${G[1]} y vos respondés desde ${P[1]}. Dejá que el arcano del año marque el paisaje y que tu arcano personal elija el paso: así el ${G[1]} deja de ser una exigencia y se vuelve una herramienta a tu favor. Confiá en esa combinación para recorrer este ciclo con conciencia.`;
+ const img=x=>`<img src="cartas/${x}.jpeg" style="width:60%;display:block;margin:auto">`;
+ const carta=(x,titulo,texto)=>`<div class="card"><div class="num">Arcano ${x}</div>${img(x)}<h2>${titulo}: ${A[x][0]}</h2><p>${texto}</p>${extra(x)}</div>`;
+ const texto=`Hola Jere! Hice mi tirada en tu web "Tu arcano del año" y me tocaron estas cartas:\n\n🔮 Arcano de nacimiento: ${N[0]}\n🎂 Arcano de cumpleaños ${y}: ${P[0]}\n🌟 Arcano del año ${y}: ${G[0]}\n\nQuiero reservar mi turno de tarot para ampliar la información. ¿Qué días y horarios tenés disponibles?`;
  document.getElementById("res").innerHTML=
- `<div class="card"><div class="num">Arcano ${p}</div><img src="cartas/${p}.jpeg" style="width:60%;display:block;margin:auto"><h2>Tu arcano de cumpleaños: ${P[0]}</h2><p>${P[2]}</p>${extra(p)}</div>
-  <div class="card"><div class="num">Arcano ${g}</div><img src="cartas/${g}.jpeg" style="width:60%;display:block;margin:auto"><h2>Arcano del año ${y}: ${G[0]}</h2><p>${G[3]}</p>${extra(g)}</div>
-  <div class="card"><h2>Tu mensaje del año</h2><p>${mensaje}</p></div>`;
+  carta(n,"Tu arcano de nacimiento",`Esta es tu esencia: la energía de ${N[1]} que llevás con vos en cada etapa. Leé lo que sigue como un retrato de fondo, no solo de este año.`)
+ +carta(p,`Tu arcano de cumpleaños ${y}`,P[2])
+ +carta(g,`Arcano del año ${y}`,G[3])
+ +`<div class="card"><h2>Cómo dialogan tus energías</h2>
+ <p><b>Tu base</b> es ${N[0]}: la ${N[1]} es tu forma natural de estar en el mundo.</p>
+ <p><b>En este ciclo</b> se activa ${P[0]}, que te propone trabajar la ${P[1]}. ${n===p?"Coincide con tu esencia: es un año para reencontrarte con lo que sos.":"No reemplaza tu esencia: le suma una lección nueva."}</p>
+ <p><b>El entorno</b> trae a ${G[0]} y su energía de ${G[1]}. ${p===g?"Vibra igual que tu cumpleaños, así que todo se siente amplificado.":"Es el escenario donde vas a poner en práctica tu momento personal."}</p>
+ <p>Para reflexionar: ¿cómo puede tu ${N[1]} ayudarte a vivir este tiempo de ${P[1]}?</p></div>`
+ +`<div class="card" style="text-align:center"><h2>¿Querés ampliar tu lectura?</h2><p>Reservá tu turno de tarot y profundizamos en tus cartas.</p><a href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}" target="_blank" style="display:block;background:#25D366;color:#fff;padding:14px;border-radius:8px;text-decoration:none;font-weight:600">📲 Reservar mi turno de tarot</a></div>`;
 }
 </script>
 </body>
